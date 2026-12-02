@@ -1,0 +1,370 @@
+/* Photo-led editorial: the cover is a full-screen photo; the cards after it are pale sea-glass
+   with a soft glow from the top. Photos fade into the card instead of sitting in a frame.
+   One typeface, Newsreader (SIL Open Font License, see fonts/OFL-newsreader.txt), in a light
+   weight for names and titles and a regular weight for text. The only italic is the "&" in names. */
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader.woff2") format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader-italic.woff2") format("woff2");
+  font-weight: 200 800; font-style: italic; font-display: swap;
+  unicode-range: U+0026; /* only the "&" is ever italic */
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #e9f1ec;          /* pale sea-glass */
+  --glow: #f6fbf8;        /* soft light from the top of each card */
+  --ink: #0f3a38;         /* deep sea green */
+  --soft: #4d6461;
+  --accent: #2a8572;      /* deeper aqua-green, for labels on light */
+  --aqua: #9fe3d0;        /* pale aqua, for accents on the photo */
+  --deck: #c9a77c;        /* teak, the boat's deck */
+  --rail: rgba(15, 58, 56, .34);
+  --hair: rgba(15, 58, 56, .16);
+  --shade: 6, 34, 32;     /* dark sea, as r, g, b for overlays */
+
+  --font: "Newsreader", Georgia, serif;
+  --size-name: clamp(3.1rem, min(19vw, 9.4vh), 5.4rem); /* smaller on short screens, to keep the photo's boat clear */
+  --size-title: clamp(2.1rem, 10.4vw, 2.6rem);
+  --size-lead: 1.25rem;
+  --size-text: 1.02rem;
+  --size-label: .78rem;
+
+  --ease: cubic-bezier(.22, .7, .2, 1);
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --gutter: 26px;
+  --strip: clamp(200px, 32vh, 300px); /* height of a photo fading in at the top of a card */
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--size-text)/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+#app { height: 100vh; height: 100dvh; }
+p { margin: 0; }
+.boot { color: var(--soft); text-align: center; padding-top: 45vh; }
+
+/* Names and titles: light weight, large optical size */
+h1, h2 {
+  font-family: var(--font); font-weight: 300; font-variation-settings: "opsz" 72;
+  margin: 0; text-wrap: balance;
+}
+h2 { font-size: var(--size-title); line-height: 1.04; letter-spacing: -.02em; }
+.amp { font-style: italic; }
+.slide p, .slide li { text-wrap: pretty; }
+
+/* Small spaced capitals: labels above titles */
+.eyebrow {
+  font: 500 var(--size-label)/1.4 var(--font);
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 .7rem;
+}
+.body { color: var(--soft); }
+.lead { font: 300 var(--size-lead)/1.3 var(--font); font-variation-settings: "opsz" 72; color: var(--ink); }
+.rule { display: block; width: 44px; height: 1px; margin: 1.1rem auto; background: var(--hair); }
+
+/* ---------- Full-screen messages ---------- */
+.screen {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(24px + var(--top)) 20px calc(24px + var(--bottom));
+  background: radial-gradient(130% 50% at 50% 0%, var(--glow) 0%, transparent 100%), var(--bg);
+  color: var(--ink);
+  text-align: center;
+}
+.message-screen h1 { font-size: var(--size-title); line-height: 1.05; letter-spacing: -.02em; }
+.message-screen p { max-width: 22rem; text-wrap: balance; }
+
+/* ---------- Opening: an envelope addressed to the guest ----------
+   Tap: the flap opens (0–0.7s), the card rises out of the envelope (0.6–1.4s), then grows to fill
+   the screen (1.4–2.3s) while the envelope drops away. The card is the cover photo itself, already
+   placed exactly as on the cover, so the last frame is the cover and nothing jumps. */
+.gate {
+  position: fixed; inset: 0; z-index: 10;
+  --ew: min(80vw, 330px);           /* envelope width */
+  --eh: calc(var(--ew) * .66);      /* envelope height */
+  --ey: calc(46% - var(--eh) / 2);  /* envelope top */
+  background: radial-gradient(130% 50% at 50% 0%, var(--glow) 0%, transparent 100%), var(--bg);
+  cursor: pointer; outline: none; overflow: hidden;
+}
+.env-back, .env-front, .env-flap, .env-slot { position: absolute; left: calc(50% - var(--ew) / 2); top: var(--ey); width: var(--ew); height: var(--eh); }
+.env-back { z-index: 1; background: #cfe0d8; border-radius: 12px; box-shadow: 0 22px 48px rgba(var(--shade), .2); }
+/* Where the card sits inside the envelope (measured by app.js, never shown) */
+.env-slot { visibility: hidden; left: calc(50% - var(--ew) / 2 + 12px); top: calc(var(--ey) + 10px); width: calc(var(--ew) - 24px); height: calc(var(--eh) * .86); }
+.env-front {
+  z-index: 3; border-radius: 12px; background: #dbe8e1;
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: calc(var(--eh) * .09); text-align: center;
+}
+.env-front .eyebrow { margin: 0 0 .15rem; }
+.gate-names { font: 300 clamp(1.6rem, 7.4vw, 2.05rem)/1.08 var(--font); font-variation-settings: "opsz" 72; letter-spacing: -.02em; color: var(--ink); }
+.env-flap {
+  z-index: 4; height: calc(var(--eh) * .6);
+  border-radius: 12px 12px 0 0; background: #d3e3db;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0; transform: perspective(900px) rotateX(0deg);
+  transition: transform .7s cubic-bezier(.5, 0, .3, 1);
+}
+.gate .hint { position: absolute; left: 0; right: 0; top: calc(var(--ey) + var(--eh) + 22px); text-align: center; transition: opacity .3s; }
+.gate.again { animation: gate-in .5s ease both; } /* "Read again": the envelope fades back in */
+@keyframes gate-in { from { opacity: 0; } }
+.gate:focus-visible .env-back { box-shadow: 0 0 0 2px var(--accent), 0 22px 48px rgba(var(--shade), .2); }
+.hint { color: var(--soft); animation: breathe 2.8s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .45; } }
+
+/* The card: the whole cover photo, scaled down and cropped to card size by app.js */
+.env-sheet {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2;
+  overflow: hidden; transform-origin: 0 0; background: var(--ink);
+  transition: transform .8s cubic-bezier(.4, 0, .2, 1), clip-path .9s cubic-bezier(.6, 0, .2, 1);
+}
+.env-sheet img { position: absolute; max-width: none; }
+
+.gate.opening .env-flap { transform: perspective(900px) rotateX(180deg); }
+.gate.opening .hint { opacity: 0; animation: none; }
+.gate.flap-back .env-flap { z-index: 1; }
+.gate.growing .env-sheet { z-index: 5; transition: transform .9s cubic-bezier(.6, 0, .2, 1), clip-path .9s cubic-bezier(.6, 0, .2, 1); }
+.gate.growing .env-back, .gate.growing .env-front { transform: translateY(60vh); opacity: 0; transition: transform .8s cubic-bezier(.5, 0, .2, 1), opacity .6s ease; }
+.gate.growing .env-flap { transform: translateY(60vh) perspective(900px) rotateX(180deg); opacity: 0; transition: transform .8s cubic-bezier(.5, 0, .2, 1), opacity .6s ease; }
+
+/* ---------- Story ---------- */
+.story { position: fixed; inset: 0; background: var(--bg); opacity: 0; transition: opacity .6s ease; }
+.story.visible { opacity: 1; }
+
+.track {
+  position: absolute; inset: 0;
+  display: flex;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar { display: none; }
+
+.slide {
+  position: relative;
+  flex: 0 0 100%; width: 100%; height: 100%;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  overflow: hidden; /* never scrolls: story.fit() zooms content out when a screen is too short */
+  display: flex; flex-direction: column;
+  padding: calc(36px + var(--top)) var(--gutter) calc(92px + var(--bottom));
+  text-align: center;
+  background: radial-gradient(130% 50% at 50% 0%, var(--glow) 0%, transparent 100%), var(--bg);
+}
+.slide-inner { position: relative; z-index: 1; margin: auto 0; width: 100%; max-width: 27rem; align-self: center; }
+
+/* Content rises in when its card becomes active. */
+.slide-inner > * { opacity: 0; transform: translateY(10px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.slide.is-active .slide-inner > * { opacity: 1; transform: none; }
+.slide.is-active .slide-inner > :nth-child(2) { transition-delay: .07s; }
+.slide.is-active .slide-inner > :nth-child(3) { transition-delay: .14s; }
+.slide.is-active .slide-inner > :nth-child(4) { transition-delay: .21s; }
+.slide.is-active .slide-inner > :nth-child(n+5) { transition-delay: .28s; }
+
+/* ---------- Photos: placed by app.js so the subject sits where the design wants it ---------- */
+.backdrop { position: absolute; overflow: hidden; z-index: 0; } /* its own layer: the shade and the videos inside it stay under the text */
+.backdrop img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+/* A looping video over the photo. The photo is the video's first frame, so the video fades in once
+   it is playing (app.js adds .on) without a jump. Until then, or if it can't play, the photo shows. */
+.backdrop video.clip { position: absolute; left: 0; top: 0; max-width: none; opacity: 0; transition: opacity .6s ease; }
+.backdrop video.clip.on { opacity: 1; }
+.backdrop video.clip.top { z-index: 1; } /* the copy fading in at the loop, over the one that ends */
+
+/* A photo fading into the top of a card */
+.strip {
+  left: 0; right: 0; top: 0; height: var(--strip);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+.slide.has-photo { padding-top: calc(var(--strip) * .9 + 3px + var(--top)); } /* text starts just over the photo's faded end */
+/* Below the photo, the content sits in the free space, a little above its middle (two parts of the
+   space above it, three below). The same on every card with a photo at the top. */
+.slide.has-photo::before, .slide.has-photo::after { content: ""; }
+.slide.has-photo::before { flex: 2; }
+.slide.has-photo::after { flex: 3; }
+.slide.has-photo .slide-inner { margin: 0; }
+
+/* Cards without a photo: the cover's turquoise water fades in at the bottom */
+.slide--info:not(.has-photo)::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 200px; pointer-events: none;
+  background: var(--water, none) 30% 85% / 640px auto;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .34));
+  mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .34));
+}
+
+/* ---------- Cover: full-screen photo ---------- */
+.slide--cover { color: #fff; text-align: left; padding-top: calc(52px + var(--top)); background: var(--ink); }
+.cover-photo { inset: 0; }
+/* Shade behind the top line and the text block (app.js sets --eb, where the text block starts),
+   leaving the boat in between bright. The opening's card uses the same shade. */
+.cover-photo::after, .env-sheet::after {
+  content: ""; position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(to bottom,
+    rgba(var(--shade), .72) 0%, rgba(var(--shade), .25) 17%, rgba(var(--shade), 0) 28%,
+    rgba(var(--shade), 0) calc(var(--eb, 52%) - 16%), rgba(var(--shade), .62) var(--eb, 52%),
+    rgba(var(--shade), .9) calc(var(--eb, 52%) + 18%), rgba(var(--shade), .96) 100%);
+}
+.slide--cover .slide-inner { margin: 0; min-height: 100%; display: flex; flex-direction: column;
+  text-shadow: 0 1px 2px rgba(var(--shade), .45), 0 0 18px rgba(var(--shade), .55), 0 0 36px rgba(var(--shade), .35); }
+.cover-top, .cover-date {
+  display: flex; justify-content: space-between; gap: 1rem;
+  font: 500 var(--size-label)/1.4 var(--font); letter-spacing: .18em; text-transform: uppercase;
+}
+.slide--cover .eyebrow { margin: auto 0 .8rem; color: #fff; font-size: .9rem; }
+.slide--cover h1 { font-size: var(--size-name); line-height: .9; letter-spacing: -.03em; }
+.slide--cover .amp { color: var(--aqua); }
+.slide--cover .lead { margin: 1rem 0 0; font-size: 1.4rem; color: #fff; }
+.slide--cover .body { margin: .5rem 0 0; color: rgba(255, 255, 255, .86); }
+.cover-date { margin: 1.1rem 0 0; padding-top: .9rem; border-top: 1px solid rgba(255, 255, 255, .35); color: rgba(255, 255, 255, .9); }
+
+/* ---------- Boat card ---------- */
+.slide--feature h2 { font-size: calc(var(--size-title) + 4px); }
+.slide--feature .body { margin: .9rem 0 0; }
+.notes { margin: 1.25rem 0 0; }
+.notes > div { padding: .75rem .25rem; border-top: 1px solid var(--hair); }
+.notes > div:last-child { border-bottom: 1px solid var(--hair); }
+.notes .eyebrow { margin: 0 0 .2rem; }
+.notes .body { margin: 0; }
+
+/* A card whose photo or video fills the top 70% of the screen and fades into a dark card,
+   with the text in white below it (the boat card) */
+.slide.is-full { color: #fff; background: var(--ink); }
+.backdrop.full {
+  left: 0; right: 0; top: 0; height: 70%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+}
+.backdrop.full::after {
+  content: ""; position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(to bottom,
+    rgba(var(--shade), .5) 0%, rgba(var(--shade), 0) 16%, rgba(var(--shade), 0) 52%,
+    rgba(var(--shade), .7) 72%, rgba(var(--shade), .95) 100%);
+}
+.slide.is-full .slide-inner { margin: auto 0 0;
+  text-shadow: 0 1px 2px rgba(var(--shade), .45), 0 0 18px rgba(var(--shade), .55); }
+.slide.is-full .eyebrow { color: var(--aqua); }
+.slide.is-full h2, .slide.is-full .body { color: #fff; }
+.slide.is-full .notes .body { color: rgba(255, 255, 255, .86); }
+.slide.is-full .notes > div { border-color: rgba(255, 255, 255, .25); }
+
+/* ---------- Timeline: one card, the boat sails from stop to stop ---------- */
+.slide--day { touch-action: pan-y; } /* sideways swipes sail the boat (app.js), not the cards */
+.slide--day .slide-inner > .eyebrow { margin-bottom: 1.1rem; }
+.day { display: grid; grid-template-columns: 28px 1fr; gap: 0 20px; align-items: center; text-align: left; }
+.rail { position: relative; height: clamp(240px, 38vh, 360px); }
+.rail-line, .rail-fill { position: absolute; left: 14px; top: 0; }
+/* Route ahead: dotted. Route sailed: solid. */
+.rail-line { bottom: 0; width: 1.5px; margin-left: -.75px; background: repeating-linear-gradient(to bottom, var(--rail) 0 2px, transparent 2px 6px); }
+.rail-fill { width: 2px; margin-left: -1px; height: 0; background: var(--accent); transition: height .9s cubic-bezier(.4, 0, .2, 1); }
+.rail-dot { position: absolute; left: 10.5px; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--rail); transition: background .4s, border-color .4s, opacity .3s; }
+.rail-dot.passed { background: var(--accent); border-color: var(--accent); }
+.rail-dot.current { opacity: 0; }
+.rail-boat { position: absolute; left: 6px; width: 16px; height: 40px; margin-top: -22px; z-index: 2; transition: top .9s cubic-bezier(.4, 0, .2, 1); }
+.rail-boat svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .22)); animation: bob 3.6s ease-in-out infinite; transform-origin: 50% 40%; }
+.rail-boat .hull, .rail-boat .house { fill: #fff; stroke: var(--ink); stroke-width: .9; }
+.rail-boat .deck { fill: var(--deck); }
+@keyframes bob { 50% { transform: translateY(1.5px) rotate(2deg); } }
+.day-stop { transition: opacity .3s ease, transform .3s ease; }
+.day-stop.swap { opacity: 0; transform: translateY(6px); }
+.day-stop .eyebrow { margin: 0 0 .5rem; }
+.day-stop h2 { margin: 0 0 .75rem; }
+.day-stop .aside { margin: 1rem 0 0; padding-top: .75rem; border-top: 1px solid var(--hair); font-size: .94rem; }
+
+/* ---------- Practical cards ---------- */
+.slide--info h2 { margin-bottom: .1rem; }
+.slide--info .lead { margin: .75rem 0 0; font-size: 1.18rem; }
+.slide--info .slide-inner > .body { margin: .9rem 0 0; }
+.list { list-style: none; padding: 0; margin: 1.35rem 0 0; color: var(--soft); }
+.list li { padding: .8rem .25rem; border-top: 1px solid var(--hair); }
+.list li:last-child { border-bottom: 1px solid var(--hair); }
+/* A note only some guests get, set apart in a soft box */
+.stay {
+  margin: 1.35rem 0 0; padding: .95rem 1.1rem 1.05rem;
+  border: 1px solid var(--hair); border-radius: 16px;
+  background: rgba(255, 255, 255, .45);
+}
+.stay h3.eyebrow { margin: 0 0 .3rem; }
+.stay p { color: var(--ink); }
+.stay .btn { margin-top: .9rem; min-height: 44px; }
+
+/* ---------- RSVP ---------- */
+.slide--rsvp h2 { font-size: calc(var(--size-title) + 4px); }
+.slide--rsvp .body { margin: .9rem 0 0; }
+.signoff { margin: 1.4rem 0 0; font: 300 1.4rem/1.2 var(--font); font-variation-settings: "opsz" 72; color: var(--ink); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 50px; margin: 1.35rem 0 0; padding: .8rem 1.2rem;
+  border: 1px solid var(--ink); border-radius: 999px;
+  background: var(--ink); color: var(--bg);
+  cursor: pointer;
+  font: 500 var(--size-label)/1 var(--font); letter-spacing: .2em; text-transform: uppercase;
+  text-decoration: none;
+}
+.btn + .btn { margin-top: .6rem; }
+.btn-quiet { background: transparent; color: var(--ink); }
+
+/* ---------- Navigation: arrows in the corners, the couple's initials between them ---------- */
+.nav {
+  position: absolute; z-index: 5;
+  bottom: calc(20px + var(--bottom));
+  width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--hair);
+  background: rgba(255, 255, 255, .6);
+  color: var(--ink);
+  cursor: pointer;
+  transition: opacity .3s, background .3s, color .3s, border-color .3s;
+}
+.nav svg { width: 20px; height: 20px; display: block; }
+.nav-prev { left: 16px; }
+.nav-next { right: 16px; }
+.nav:disabled { opacity: 0; pointer-events: none; }
+
+.mark {
+  position: absolute; z-index: 4; left: 50%; transform: translateX(-50%);
+  bottom: calc(33px + var(--bottom)); margin: 0;
+  display: flex; align-items: center; gap: 10px; white-space: nowrap;
+  font: 500 var(--size-label)/1 var(--font); letter-spacing: .18em; text-transform: uppercase;
+  color: var(--soft);
+  pointer-events: none; transition: opacity .4s;
+}
+.mark::before, .mark::after { content: ""; width: 26px; height: 1px; background: var(--hair); }
+
+.swipe-hint {
+  position: absolute; z-index: 5; left: 50%; transform: translateX(-50%);
+  bottom: calc(30px + var(--bottom)); margin: 0; padding: .15rem .8rem;
+  border-radius: 999px; background: rgba(255, 255, 255, .7);
+  color: var(--soft);
+  pointer-events: none; transition: opacity .4s;
+}
+.swipe-hint.gone { opacity: 0; }
+
+/* On the cover and on dark cards the controls sit on the photo */
+.story[data-kind="cover"] .nav, .story[data-tone="dark"] .nav { background: rgba(var(--shade), .3); border-color: rgba(255, 255, 255, .35); color: #fff; }
+.story[data-kind="cover"] .mark, .story[data-tone="dark"] .mark { opacity: 0; }
+.story[data-kind="cover"] .swipe-hint { background: rgba(var(--shade), .4); color: #fff; text-shadow: 0 0 12px rgba(var(--shade), .5); }
+.story:not([data-kind="cover"]) .swipe-hint { opacity: 0; }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .slide-inner > * { opacity: 1; transform: none; }
+}

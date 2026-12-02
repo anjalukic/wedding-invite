@@ -1,0 +1,5 @@
+[
+  { "id": "guest-a-b", "names": "Guest A & Guest B", "stay": true },
+  { "id": "guest-c", "names": "Guest Cee", "stay": false },
+  { "id": "guest-d", "names": "Guest Dee", "stay": true }
+]

@@ -1,0 +1,9 @@
+# Allowlist: ignore everything at the top level, then allow only the site.
+# Any new file or folder added to this project is private by default.
+/*
+!/.gitignore
+!/docs/
+!/tools/
+
+# macOS clutter, anywhere (including inside the allowed folders)
+.DS_Store

@@ -1,0 +1,138 @@
+{
+  "monogram": "P & P",
+  "whatsapp": "+10000000000",
+  "opening": {
+    "image": "water.webp"
+  },
+  "cards": [
+    {
+      "type": "cover",
+      "eyebrow": "A short label",
+      "top": [
+        "Short date",
+        "Place"
+      ],
+      "title": "Partner One & Partner Two",
+      "lead": "A short tagline",
+      "date": "Saturday, 1 January 2099",
+      "place": "Harbour",
+      "text": "One welcoming sentence.",
+      "image": "cover-still.webp",
+      "imageFocus": [
+        0.5,
+        0.5
+      ],
+      "video": "opening.mp4",
+      "videoSpeed": 0.8
+    },
+    {
+      "type": "feature",
+      "image": "feature-still.webp",
+      "imageFocus": [
+        0.5,
+        0.5
+      ],
+      "imageAlt": "The venue",
+      "eyebrow": "Our venue",
+      "title": "Venue name",
+      "text": "A sentence about the venue.",
+      "notes": [
+        {
+          "label": "A note label",
+          "text": "Something fun."
+        }
+      ],
+      "video": "feature.mp4"
+    },
+    {
+      "type": "timeline",
+      "image": "day.webp",
+      "imageFocus": [
+        0.5,
+        0.5
+      ],
+      "eyebrow": "Timeline label",
+      "note": "Times are approximate.",
+      "stops": [
+        {
+          "time": "12:00",
+          "title": "First stop",
+          "text": "What happens."
+        },
+        {
+          "time": "15:00",
+          "title": "Second stop",
+          "text": "What happens."
+        },
+        {
+          "time": "18:00",
+          "title": "Third stop",
+          "text": "What happens."
+        }
+      ]
+    },
+    {
+      "type": "info",
+      "eyebrow": "Practical label",
+      "title": "Example place",
+      "lead": "Date · time",
+      "sections": [
+        {
+          "items": [
+            "A practical note."
+          ]
+        }
+      ],
+      "map": "https://www.openstreetmap.org/",
+      "image": "place.webp",
+      "imageFocus": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "type": "info",
+      "eyebrow": "A card without a photo",
+      "title": "A heading",
+      "sections": [
+        {
+          "items": [
+            "Another note."
+          ]
+        }
+      ],
+      "includeStay": true
+    },
+    {
+      "type": "info",
+      "eyebrow": "Another label",
+      "title": "A card everyone sees",
+      "text": "Placeholder."
+    },
+    {
+      "type": "rsvp",
+      "image": "reply-still.webp",
+      "imageFocus": [
+        0.5,
+        0.5
+      ],
+      "eyebrow": "Reply label",
+      "title": "Reply heading",
+      "text": "How to reply.",
+      "message": {
+        "one": "Count me in!",
+        "many": "Count us in!"
+      },
+      "signoff": "With love",
+      "video": "closing.mp4"
+    }
+  ],
+  "stay": {
+    "title": "Shown only to guests with \"stay\": true",
+    "text": "Placeholder.",
+    "link": {
+      "label": "A button label",
+      "url": "https://www.example.com/"
+    }
+  }
+}

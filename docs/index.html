@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Only this site's own files may load; nothing from third parties. Videos play from blob: URLs,
+       which the page makes itself after decrypting a video. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#e9f1ec">
+  <title>You're invited</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=3f62c243a0">
+  <script src="app.js?v=b19729d77c" defer></script>
+</head>
+<body>
+  <main id="app" aria-live="polite">
+    <p class="boot">Opening…</p>
+  </main>
+  <noscript><p class="boot">This invitation needs JavaScript to open.</p></noscript>
+</body>
+</html>
