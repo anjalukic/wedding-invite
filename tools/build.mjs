@@ -184,7 +184,7 @@ async function main() {
     for (const p of problems) console.error(`  - ${p}`);
     process.exit(1);
   }
-  console.log(`\nVerified: every invite and video decrypts, ${SECTION_NAMES.join(' and ')} sections only where intended, no plain-text details in docs/.`);
+  console.log(`\nVerified: every invite and video decrypts, ${SECTION_NAMES.join(' and ')} sections only where intended, no plain-text details in public files (docs/, tools/, .gitignore).`);
 }
 
 main().catch((err) => {
